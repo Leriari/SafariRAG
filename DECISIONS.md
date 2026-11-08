@@ -53,3 +53,11 @@ One line per decision: **decision** — reason.
 - **Dates without a year resolve to the next occurrence on or after today (Africa/Nairobi); numeric dates need a year (14/09/2026)** — "5/9" is too easily a list of child ages.
 - **Policy answers use the rack sheet in force today (else the latest), rendered from `rules`/`supplements` rows by code** — rack terms are the public policy; contracts are private pricing.
 - **Dev chat uses a log-only channel even when WhatsApp is configured** — the simulator must never message a real phone.
+
+## WhatsApp
+- **Webhook returns 200 immediately and processes each text message in a FastAPI BackgroundTask with its own DB session** — SPEC 8.1 "respond 200 fast"; Meta retries slow webhooks.
+- **Dedupe on `wa_message_id` three ways: DB lookup before handling, a unique constraint (race → IntegrityError ignored) and an in-process in-flight set** — Meta can deliver the same message more than once, sometimes concurrently.
+- **Button / interactive replies are treated as text (their title); other message types (images, voice) are ignored** — the MVP is text-only.
+- **Signature check uses `X-Hub-Signature-256` HMAC-SHA256 of the raw body; missing or wrong signature → 403, only when `WHATSAPP_APP_SECRET` is set** — SPEC 8.1.
+- **Graph API version is configurable (`WHATSAPP_API_VERSION`, default v21.0); documents are uploaded to `/{phone_number_id}/media` then sent by media id** — SPEC 8.1.
+- **Channel send failures are logged and the outbound message is still stored** — the agent's reply is visible in admin/dev chat even if Meta is down.
