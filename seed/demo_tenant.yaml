@@ -1,0 +1,24 @@
+# Generated verbatim from SPEC.md section 9.3 (demo tenant; FAKE fixture values, not real prices). Edit here; `make seed` upserts by slug.
+tenant:
+  name: Demo Safaris Ltd
+  base_currency: KES
+  quote_validity_days: 7
+  contact_text: "Demo Safaris · +254 700 000 000 · hello@demosafaris.ke"
+users:
+  - {name: Admin, email: admin@demo.ke, role: admin, phone_e164: "+254700000001"}
+  - {name: Wanjiku (Agent), role: agent, phone_e164: "+254700000002"}
+fx_rates:
+  - {base: USD, quote: KES, rate: 129.00, effective_date: 2025-01-01}
+component_tariffs:        # ALL FAKE, for tests and demo only
+  - {slug: cruiser-day, kind: vehicle, name: Land Cruiser with driver-guide, unit: per_vehicle_per_day, price: 15000, currency: KES, valid_from: 2025-01-01, valid_to: 2027-12-31}
+  - {slug: nbo-airport-transfer, kind: transfer, name: JKIA ↔ Nairobi hotel, unit: per_vehicle, price: 4000, currency: KES, valid_from: 2025-01-01, valid_to: 2027-12-31}
+  - {slug: mara-fee-nonres-adult, kind: park_fee, name: Mara fee non-resident adult, unit: per_person_per_day, price: 100, currency: USD, resident_category: non_resident, age_band: adult, valid_from: 2025-01-01, valid_to: 2027-12-31}
+  - {slug: mara-fee-nonres-child, kind: park_fee, name: Mara fee non-resident child, unit: per_person_per_day, price: 50, currency: USD, resident_category: non_resident, age_band: child, valid_from: 2025-01-01, valid_to: 2027-12-31}
+  - {slug: sgr-nbo-msa-economy, kind: train, name: SGR Nairobi–Mombasa economy, unit: per_person, price: 1500, currency: KES, valid_from: 2025-01-01, valid_to: 2027-12-31}
+markup_rules:
+  - {component_kind: hotel, mode: percent, value: 15, rounding: none}
+  - {component_kind: vehicle, mode: percent, value: 10, rounding: none}
+  - {component_kind: transfer, mode: percent, value: 10, rounding: none}
+  - {component_kind: park_fee, mode: percent, value: 0, rounding: none}
+  - {component_kind: train, mode: fixed, value: 500, rounding: none}
+  - {component_kind: flight, mode: percent, value: 5, rounding: none}

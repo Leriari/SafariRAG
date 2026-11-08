@@ -1,0 +1,46 @@
+# Generated verbatim from SPEC.md section 9.2 (contract rates 2025, USD; test fixture owned by the demo tenant). Edit here; `make seed` upserts by slug.
+contracts_2025:
+- property: paradise
+  currency: USD
+  rate_unit: per_person_sharing     # pool-view / sea-facing values are per adult sharing
+  valid_from: 2025-01-03
+  valid_to: 2026-01-02
+  rules:
+    - {rule_type: child_free_below, params: {age: 3}}
+    - {rule_type: child_band, params: {min: 4, max: 11}}
+    - {rule_type: child_sharing_pct, params: {pct: 50}}
+    - {rule_type: children_own_room, params: {pct_of_double: 75}}
+    - {rule_type: single_pct_of_double, params: {pct: 80}}
+    - {rule_type: third_adult_pct, params: {pct: 35}}
+  seasons:
+    - {slug: low, meal_basis: HB, priority: 10, ranges: [[2025-01-03, 2025-03-31]]}
+    - {slug: shoulder-a, meal_basis: HB, priority: 10, ranges: [[2025-04-01, 2025-08-31]]}
+    - {slug: shoulder-b, meal_basis: HB, priority: 10, ranges: [[2025-09-01, 2025-12-19]]}
+    - {slug: festive, meal_basis: HB, priority: 20, ranges: [[2025-12-20, 2026-01-02]]}
+  rooms:     # values are [single, double] where double = per-person-sharing value; single null → use single_pct_of_double
+    pool-view:  {low: [null, 95], shoulder-a: [null, 113], shoulder-b: [null, 123], festive: [null, 226]}
+    sea-facing: {low: [null, 106], shoulder-a: [null, 124], shoulder-b: [null, 124], festive: [null, 247]}
+  supplements:
+    - {slug: fb, kind: meal_upgrade, from_basis: HB, to_basis: FB, amount: 35, unit: per_person_per_night, child_pct: 50}
+
+- property: azure
+  currency: USD
+  rate_unit: per_room
+  valid_from: 2025-01-01
+  valid_to: 2025-12-31
+  rules:
+    - {rule_type: child_free_below, params: {age: 3}}
+    - {rule_type: child_band, params: {min: 4, max: 11}}
+    - {rule_type: child_sharing_pct, params: {pct: 50}}
+    - {rule_type: children_own_room, params: {pct_of_double: 75}}
+    - {rule_type: third_adult_pct, params: {pct: 35}}
+  seasons:
+    - {slug: all-year, meal_basis: BB, priority: 10, ranges: [[2025-01-01, 2025-12-31]]}
+  rooms:
+    superior:      {all-year: [122, 162]}
+    deluxe:        {all-year: [132, 176]}
+    family-room:   {all-year: [244, 244]}
+    azure-suite:   {all-year: [282, 282]}
+    premier-suite: {all-year: [360, 360]}
+  supplements:
+    - {slug: hb, kind: meal_upgrade, from_basis: BB, to_basis: HB, amount: 35, unit: per_person_per_night, child_pct: 50}

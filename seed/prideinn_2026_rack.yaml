@@ -1,0 +1,207 @@
+# Generated verbatim from SPEC.md section 9.1 (PrideInn rack rates 2026, KES). Edit here; `make seed` upserts by slug.
+rules_prideinn_2026: &rules2026
+  - {rule_type: child_free_below, params: {age: 3}}
+  - {rule_type: child_band, params: {min: 4, max: 11}}
+  - {rule_type: child_sharing_pct, params: {pct: 50}}
+  - {rule_type: child_with_single_adult_pct, params: {pct: 75}}
+  - {rule_type: children_own_room, params: {one_or_two: single, three: double}}
+  - {rule_type: early_late_pct, params: {pct: 75}}
+  - {rule_type: third_adult_pct, params: {pct: 35}}
+
+properties:
+
+- slug: paradise
+  name: PrideInn Paradise
+  group_name: PrideInn
+  location: Shanzu Beach, Mombasa
+  region: coast
+  rate_sheet:
+    valid_from: 2026-01-03
+    valid_to: 2027-01-02
+    rules: *rules2026
+    seasons:
+      - {slug: low, name: Low, meal_basis: HB, priority: 10, ranges: [[2026-01-03, 2026-03-31]]}
+      - {slug: shoulder, name: Shoulder, meal_basis: HB, priority: 10, ranges: [[2026-05-01, 2026-11-30]]}
+      - slug: holiday
+        name: Holiday
+        meal_basis: HB
+        priority: 20
+        ranges: [[2026-04-01, 2026-04-30], [2026-08-01, 2026-08-31], [2026-12-01, 2026-12-19]]
+        needs_confirmation: true
+        confirmation_note: "Sheet says 'April, August & up to 19th December' while Shoulder is 1 May–30 Nov. Interpreted Holiday as Apr, Aug and 1–19 Dec, overriding Shoulder. Confirm with hotel."
+      - {slug: festive, name: Festive, meal_basis: FB, priority: 30, ranges: [[2026-12-20, 2027-01-02]]}
+    rooms:
+      pool-view:          {name: Pool View, units: 159, kind: standard,     low: [20250, 27000], shoulder: [24000, 32000], holiday: [27000, 36000], festive: [59250, 79000]}
+      sea-facing:         {name: Sea Facing / Premium, units: 72, kind: standard, low: [22500, 30000], shoulder: [26250, 35000], holiday: [29250, 39000], festive: [61500, 82000]}
+      club:               {name: Club, units: 2, kind: standard,            low: [24750, 33000], shoulder: [28500, 38000], holiday: [31500, 42000], festive: [63750, 85000]}
+      family-room:        {name: Family Room (2A+2C), units: 41, kind: family_fixed, low: [40500, 40500], shoulder: [48000, 48000], holiday: [54000, 54000], festive: [118500, 118500]}
+      family-suite:       {name: Family Suite (2A+2C), units: 4, kind: family_fixed, low: [40500, 40500], shoulder: [48000, 48000], holiday: [54000, 54000], festive: [118500, 118500]}
+      paradise-suite:     {name: Paradise Suite (2 guests), units: 4, kind: family_fixed, low: [47250, 47250], shoulder: [56000, 56000], holiday: [63000, 63000], festive: [138250, 138250]}
+      presidential-suite: {name: Presidential Suite, units: 1, kind: family_fixed, low: [94500, 94500], shoulder: [112000, 112000], holiday: [126000, 126000], festive: [276500, 276500]}
+    known_anomalies:
+      - {code: SEASON_OVERLAP, severity: warning, resolved: true, note: "Resolved by priority; Holiday flagged needs_confirmation"}
+      - {code: SEASON_GAP, severity: warning, resolved: false, note: "1–2 Jan 2026 covered by the 2025 festive sheet, not loaded"}
+
+- slug: flamingo
+  name: PrideInn Flamingo
+  group_name: PrideInn
+  location: Shanzu Beach, Mombasa
+  region: coast
+  rate_sheet:
+    valid_from: 2026-01-03
+    valid_to: 2027-01-02
+    rules: *rules2026
+    seasons:
+      - {slug: low, name: Low, meal_basis: AI, priority: 10, ranges: [[2026-01-03, 2026-07-31]]}
+      - {slug: high, name: Easter & High, meal_basis: AI, priority: 20, ranges: [[2026-04-03, 2026-04-05], [2026-08-01, 2026-08-31], [2026-12-01, 2026-12-19]]}
+      - {slug: shoulder, name: Shoulder, meal_basis: AI, priority: 10, ranges: [[2026-09-01, 2026-11-30]]}
+      - slug: festive
+        name: Festive
+        meal_basis: AI
+        priority: 30
+        ranges: [[2026-12-20, 2027-01-02]]
+        needs_confirmation: true
+        confirmation_note: "Sheet prints '20th Dec 2025 - 02nd Jan 2027'; corrected to 20 Dec 2026."
+    rooms:
+      superior-pool-view: {name: Superior Pool View, units: 28, kind: standard, low: [22838, 30450], high: [28350, 37800], shoulder: [25200, 33600], festive: [50400, 67200]}
+      superior-sea-view:  {name: Superior Sea View, units: 46, kind: standard,  low: [25200, 33600], high: [30713, 40950], shoulder: [27563, 36750], festive: [55125, 73500]}
+      superior-sea-facing: {name: Superior Sea Facing, units: 31, kind: standard, low: [27563, 36750], high: [33075, 44100], shoulder: [29925, 39900], festive: [59850, 79800]}
+      family-room:        {name: Family Room (2A+2C), units: 22, kind: family_fixed, low: [45675, 45675], high: [56700, 56700], shoulder: [50400, 50400], festive: [100800, 100800]}
+      suite:              {name: Suite, units: 12, kind: family_fixed, low: [53288, 53288], high: [66150, 66150], shoulder: [58800, 58800], festive: [117600, 117600]}
+
+- slug: azure
+  name: PrideInn Azure
+  group_name: PrideInn
+  location: Westlands, Nairobi
+  region: nairobi
+  rate_sheet:
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    rules: *rules2026
+    seasons:
+      - {slug: all-year, name: All year, meal_basis: BB, priority: 10, ranges: [[2026-01-01, 2026-12-31]]}
+    supplements:
+      - {slug: hb, kind: meal_upgrade, from_basis: BB, to_basis: HB, amount: 3500, unit: per_person_per_night, child_pct: 50}
+      - {slug: fb, kind: meal_upgrade, from_basis: BB, to_basis: FB, amount: 7000, unit: per_person_per_night, child_pct: 50}
+    rooms:
+      superior:      {name: Superior, units: 141, kind: standard, all-year: [15525, 20700]}
+      deluxe:        {name: Deluxe, units: 2, kind: standard,     all-year: [16875, 22500]}
+      family-room:   {name: Family Room, units: 8, kind: family_fixed, all-year: [31050, 31050]}
+      azure-suite:   {name: Azure Suite, units: 10, kind: family_fixed, all-year: [36000, 36000]}
+      premier-suite: {name: Premier Suite, units: 1, kind: family_fixed, all-year: [45900, 45900]}
+
+- slug: plaza
+  name: PrideInn Plaza
+  group_name: PrideInn
+  location: Athi River, Machakos
+  region: nairobi
+  rate_sheet:
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    rules: *rules2026
+    seasons:
+      - {slug: all-year, name: All year, meal_basis: BB, priority: 10, ranges: [[2026-01-01, 2026-12-31]]}
+    supplements:
+      - {slug: hb, kind: meal_upgrade, from_basis: BB, to_basis: HB, amount: 3000, unit: per_person_per_night, child_pct: 50}
+      - {slug: fb, kind: meal_upgrade, from_basis: BB, to_basis: FB, amount: 6000, unit: per_person_per_night, child_pct: 50}
+    rooms:
+      superior:    {name: Superior, units: 23, kind: standard, all-year: [11200, 14900]}
+      deluxe:      {name: Deluxe, units: 32, kind: standard,   all-year: [12600, 16900]}
+      family-room: {name: Family Room, units: 2, kind: family_fixed, all-year: [22300, 22300]}
+      suite:       {name: Suite, units: 7, kind: family_fixed, all-year: [32300, 32300]}
+
+- slug: westlands
+  name: PrideInn Westlands
+  group_name: PrideInn
+  location: Westlands, Nairobi
+  region: nairobi
+  rate_sheet:
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    rules: *rules2026
+    seasons:
+      - {slug: all-year, name: All year, meal_basis: BB, priority: 10, ranges: [[2026-01-01, 2026-12-31]]}
+    supplements:
+      - {slug: hb, kind: meal_upgrade, from_basis: BB, to_basis: HB, amount: 3500, unit: per_person_per_night, child_pct: 50}
+      - {slug: fb, kind: meal_upgrade, from_basis: BB, to_basis: FB, amount: 7000, unit: per_person_per_night, child_pct: 50}
+    rooms:
+      superior: {name: Superior, units: 28, kind: standard, all-year: [16875, 22500]}
+
+- slug: diani
+  name: PrideInn Diani
+  group_name: PrideInn
+  location: Ukunda, Diani
+  region: coast
+  rate_sheet:
+    valid_from: 2026-01-03
+    valid_to: 2027-01-02
+    rules: *rules2026
+    seasons:
+      - slug: normal
+        name: Normal
+        meal_basis: BB
+        priority: 20
+        ranges: [[2026-01-03, 2026-03-31], [2026-04-03, 2026-04-05], [2026-07-01, 2026-08-31], [2026-11-01, 2026-12-22]]
+      - {slug: low, name: Low, meal_basis: BB, priority: 10, ranges: [[2026-04-01, 2026-06-30], [2026-09-01, 2026-10-31]]}
+      - slug: festive
+        name: Festive
+        meal_basis: HB
+        priority: 30
+        ranges: [[2026-12-23, 2027-01-02]]
+        needs_confirmation: true
+        confirmation_note: "Sheet prints '23rd Dec 2025 - 02nd Jan 2027'; corrected to 23 Dec 2026."
+    rooms:
+      deluxe: {name: Deluxe, units: 39, kind: standard, normal: [9900, 13200], low: [9075, 12100], festive: [24200, 24200]}
+
+- slug: nyali
+  name: PrideInn Nyali
+  group_name: PrideInn
+  location: Nyali, Mombasa
+  region: coast
+  rate_sheet:
+    valid_from: 2026-01-02
+    valid_to: 2027-01-03
+    rules: *rules2026
+    seasons:
+      - {slug: bb, name: BB all year, meal_basis: BB, priority: 10, ranges: [[2026-01-02, 2026-12-21]]}
+      - slug: hb-peak
+        name: HB Aug & Dec
+        meal_basis: HB
+        priority: 20
+        ranges: [[2026-08-01, 2026-08-31], [2026-12-01, 2026-12-21]]
+        needs_confirmation: true
+        confirmation_note: "Sheet lists BB rates for 2 Jan–21 Dec and HB rates for Aug and 1–21 Dec. Unclear whether HB is compulsory in those periods. Confirm with hotel."
+      - {slug: festive, name: Festive, meal_basis: HB, priority: 30, ranges: [[2026-12-22, 2027-01-03]]}
+    rooms:
+      standard: {name: Standard, units: 13, kind: standard, bb: [9075, 12100],  hb-peak: [12000, 16000], festive: [16500, 22000]}
+      superior: {name: Superior, units: 12, kind: standard, bb: [10725, 14300], hb-peak: [14000, 18000], festive: [18150, 24200]}
+      deluxe:   {name: Deluxe, units: 3, kind: standard,    bb: [12375, 16500], hb-peak: [16000, 20000], festive: [19800, 26400]}
+    known_anomalies:
+      - {code: MISSING_VALUE, severity: error, resolved: true, note: "'Easter supplement rate to apply' has no amount. Seeded as resolved so the sheet is usable; Easter dates quote without supplement. Ask hotel."}
+
+- slug: mara
+  name: PrideInn Mara Camp
+  group_name: PrideInn
+  location: Masai Mara
+  region: mara
+  rate_sheet:
+    valid_from: 2026-01-03
+    valid_to: 2027-01-02
+    rules: *rules2026
+    seasons:
+      - {slug: low, name: Low, meal_basis: FB, priority: 10, ranges: [[2026-01-03, 2026-05-31], [2026-09-01, 2026-12-10]]}
+      - slug: high
+        name: High
+        meal_basis: FB
+        priority: 20
+        ranges: [[2026-06-01, 2026-08-31], [2026-04-18, 2026-04-21], [2026-12-11, 2027-01-02]]
+    rooms:
+      savanna-tent:         {name: Savanna Tent, units: 11, kind: standard,          low: [19500, 26000], high: [30000, 40000]}
+      club-savanna-tent:    {name: Club Savanna Tent, units: 15, kind: standard,     low: [24000, 32000], high: [34500, 46000]}
+      riverview-cottage:    {name: Riverview Cottage / Tent, units: 9, kind: standard, low: [28500, 38000], high: [39000, 52000]}
+      deluxe-riverview:     {name: Deluxe Riverview Cottage, units: 9, kind: standard, low: [33000, 44000], high: [43500, 58000]}
+      family-savanna-tent:  {name: Family Savanna Tent, units: 1, kind: standard,    low: [37500, 50000], high: [48000, 64000]}
+      junior-savanna-suite: {name: Junior Savanna Suite, units: 2, kind: standard,   low: [42000, 56000], high: [52500, 70000]}
+    known_anomalies:
+      - {code: EASTER_MISMATCH, severity: warning, resolved: false, note: "High season lists 18–21 Apr (2025 Easter). Easter 2026 was 3–6 Apr."}
+      - {code: UNCHANGED_FROM_PREVIOUS, severity: warning, resolved: false, note: "Identical to 2025 rack."}
