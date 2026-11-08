@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Rate sheets <a href="/admin/rate-sheets/upload" role="button" class="outline" style="font-size:.8rem;padding:.2rem .6rem">Upload PDF</a></h2>
+<p class="muted">Only <strong>approved</strong> sheets are used for pricing. Rack sheets are shared; contract sheets are private to your agency.</p>
+<table>
+  <thead><tr><th>Property</th><th>Sheet</th><th>Status</th><th>Currency</th><th>Validity</th><th>Open anomalies</th><th>Source</th></tr></thead>
+  <tbody>
+  {% for s in sheets %}
+    {% set open = s.anomalies|rejectattr('resolved')|list %}
+    <tr>
+      <td>{{ s.property.name }}</td>
+      <td><a href="/admin/rate-sheets/{{ s.id }}">{{ s.kind }} v{{ s.version }}</a></td>
+      <td><span class="badge b-{{ s.status }}">{{ s.status }}</span></td>
+      <td>{{ s.currency }}</td>
+      <td>{{ s.valid_from|d }} – {{ s.valid_to|d }}</td>
+      <td>{% for a in open %}<span class="badge b-{{ a.severity }}">{{ a.code }}</span> {% endfor %}</td>
+      <td class="muted">{{ s.source_filename or '' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

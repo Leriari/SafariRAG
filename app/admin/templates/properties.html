@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Properties</h2>
+<table>
+  <thead><tr><th>Property</th><th>Location</th><th>Region</th><th>Room types</th><th>Rate sheets</th></tr></thead>
+  <tbody>
+  {% for p, sheets in rows %}
+    <tr>
+      <td><a href="/admin/properties/{{ p.id }}">{{ p.name }}</a><br><small class="code muted">{{ p.slug }}</small></td>
+      <td>{{ p.location }}</td><td>{{ p.region }}</td>
+      <td>{{ p.room_types|length }}</td>
+      <td>{% for s in sheets %}<a href="/admin/rate-sheets/{{ s.id }}">{{ s.kind }} v{{ s.version }}</a> <span class="badge b-{{ s.status }}">{{ s.status }}</span>{% if s.valid_from %} <small class="muted">{{ s.valid_from|d }}–{{ s.valid_to|d }}</small>{% endif %}<br>{% endfor %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

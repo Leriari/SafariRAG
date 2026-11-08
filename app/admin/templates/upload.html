@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Upload a rate sheet PDF</h2>
+<p class="muted">Text is read with pdfplumber, then the {{ 'real Anthropic model' if llm_name != 'fake' else 'FakeLLM (no API key set: matches PrideInn seed sheets by name)' }} turns each hotel page into a <strong>draft</strong>. Nothing is used for pricing until you review and approve it.</p>
+<form method="post" action="/admin/rate-sheets/upload" enctype="multipart/form-data" style="max-width:640px">
+  <label>PDF file <input type="file" name="file" accept="application/pdf" required></label>
+  <label>Property
+    <select name="property_id">
+      <option value="">Detect from the PDF / new property</option>
+      {% for p in properties %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="grid">
+    <label>…or new property name <input name="new_property_name" placeholder="e.g. Sarova Stanley"></label>
+    <label>Location <input name="new_property_location" placeholder="e.g. Nairobi CBD"></label>
+  </div>
+  <label>Sheet kind
+    <select name="kind"><option value="auto">Detect</option><option value="rack">Rack (public, shared)</option><option value="contract">Contract (private to your agency)</option></select>
+  </label>
+  <button type="submit">Upload and extract</button>
+</form>
+{% endblock %}

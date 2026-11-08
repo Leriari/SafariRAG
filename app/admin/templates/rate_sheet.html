@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ rs.property.name }} · {{ rs.kind }} v{{ rs.version }} <span class="badge b-{{ rs.status }}">{{ rs.status }}</span></h2>
+<p class="muted">{{ rs.currency }} · {{ rs.rate_unit }} · valid {{ rs.valid_from|d }} – {{ rs.valid_to|d }}{% if rs.source_filename %} · source {{ rs.source_filename }}{% endif %}{% if rs.notes %} · {{ rs.notes }}{% endif %}</p>
+
+{% if rs.status == 'draft' %}
+<form method="post" action="/admin/rate-sheets/{{ rs.id }}/approve" style="display:inline">
+  <button type="submit" {% if open_errors %}disabled title="Resolve error anomalies first"{% endif %}>Approve sheet</button>
+</form>
+{% if open_errors %}<span class="badge b-error">{{ open_errors|length }} open error(s) block approval</span>{% endif %}
+<form method="post" action="/admin/rate-sheets/{{ rs.id }}/recheck" style="display:inline"><button type="submit" class="secondary outline">Re-run checks</button></form>
+{% endif %}
+
+<div class="grid" style="grid-template-columns: {{ '2fr 3fr' if rs.source_text else '1fr' }}; align-items:start">
+{% if rs.source_text %}
+<section>
+  <h3>Source text</h3>
+  <pre class="msg" style="max-height:900px; overflow:auto; font-size:.75rem">{{ rs.source_text }}</pre>
+  {% if rs.unparsed_notes %}<h4>Unparsed notes</h4><ul>{% for n in rs.unparsed_notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+</section>
+{% endif %}
+<section>
+
+<h3 id="anomalies">Anomalies</h3>
+<table class="compact">
+  <thead><tr><th>Code</th><th>Severity</th><th>Message</th><th>Resolution</th></tr></thead>
+  <tbody>
+  {% for a in anomalies %}
+    <tr>
+      <td><small class="code">{{ a.code }}</small><br><small class="muted">{{ a.origin }}</small></td>
+      <td><span class="badge b-{{ a.severity }}">{{ a.severity }}</span></td>
+      <td>{{ a.message }}</td>
+      <td>{% if a.resolved %}<span class="badge b-ok">resolved</span> {{ a.resolution_note }}
+            <form method="post" action="/admin/rate-sheets/{{ rs.id }}/anomalies/{{ a.id }}/reopen" class="row-actions"><button class="outline secondary">reopen</button></form>
+          {% else %}
+            <form method="post" action="/admin/rate-sheets/{{ rs.id }}/anomalies/{{ a.id }}/resolve" class="row-actions" style="display:flex;gap:.3rem">
+              <input name="note" placeholder="resolution note" required><button type="submit">Resolve</button>
+            </form>
+          {% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="muted">No anomalies.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if editable %}
+<details><summary>Sheet details</summary>
+<form method="post" action="/admin/rate-sheets/{{ rs.id }}/header" class="grid-form">
+  <div class="grid">
+    <label>Valid from <input type="date" name="valid_from" value="{{ rs.valid_from or '' }}"></label>
+    <label>Valid to <input type="date" name="valid_to" value="{{ rs.valid_to or '' }}"></label>
+    <label>Currency <select name="currency">{% for c in ['KES','USD'] %}<option {% if rs.currency == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+    <label>Rate unit <select name="rate_unit">{% for c in ['per_room','per_person_sharing'] %}<option {% if rs.rate_unit == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+    <label>Kind <select name="kind">{% for c in ['rack','contract'] %}<option {% if rs.kind == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+  </div>
+  <label>Notes <input name="notes" value="{{ rs.notes }}"></label>
+  <button type="submit">Save details</button>
+</form>
+</details>
+{% endif %}
+
+<h3 id="seasons">Seasons</h3>
+{% for label, cells in months %}
+  <div style="display:flex;align-items:center;gap:.5rem"><small style="width:4.5rem">{{ label }}</small>
+  <div class="cal">{% for day, color, title in cells %}<span style="background:{{ color }}" title="{{ day }} {{ title }}"></span>{% endfor %}</div></div>
+{% endfor %}
+<table class="compact">
+  <thead><tr><th></th><th>Name</th><th>Basis</th><th>Priority</th><th>Confirm?</th><th>Ranges</th><th></th></tr></thead>
+  <tbody>
+  {% for s in rs.seasons %}
+    <tr>
+      <td><span style="display:inline-block;width:12px;height:12px;background:{{ colors.get(s.slug, '#fff') }}"></span></td>
+      {% if editable %}
+      <td><form method="post" action="/admin/rate-sheets/{{ rs.id }}/seasons/{{ s.id }}" id="season-{{ s.id }}"></form><input form="season-{{ s.id }}" name="name" value="{{ s.name }}"><br><small class="code muted">{{ s.slug }}</small></td>
+      <td><select form="season-{{ s.id }}" name="meal_basis">{% for b in bases %}<option {% if s.meal_basis == b %}selected{% endif %}>{{ b }}</option>{% endfor %}</select></td>
+      <td><input form="season-{{ s.id }}" name="priority" type="number" value="{{ s.priority }}" style="width:4.5rem"></td>
+      <td><input form="season-{{ s.id }}" type="checkbox" name="needs_confirmation" {% if s.needs_confirmation %}checked{% endif %}>
+          <input form="season-{{ s.id }}" name="confirmation_note" value="{{ s.confirmation_note or '' }}" placeholder="note"></td>
+      {% else %}
+      <td>{{ s.name }}<br><small class="code muted">{{ s.slug }}</small></td><td>{{ s.meal_basis }}</td><td>{{ s.priority }}</td>
+      <td>{% if s.needs_confirmation %}<span class="badge b-warning">confirm</span> {{ s.confirmation_note }}{% endif %}</td>
+      {% endif %}
+      <td>
+        {% for r in s.ranges %}
+          {{ 'excl. ' if r.is_exclusion }}{{ r.start_date|d }} – {{ r.end_date|d }}
+          {% if editable %}<form method="post" action="/admin/rate-sheets/{{ rs.id }}/ranges/{{ r.id }}/delete" class="row-actions"><button class="outline secondary" title="delete range">×</button></form>{% endif %}<br>
+        {% endfor %}
+        {% if s.source_text %}<small class="muted">“{{ s.source_text }}”</small><br>{% endif %}
+        {% if editable %}
+        <form method="post" action="/admin/rate-sheets/{{ rs.id }}/seasons/{{ s.id }}/ranges/new" style="display:flex;gap:.2rem;margin-top:.2rem">
+          <input type="date" name="start" required><input type="date" name="end" required>
+          <label style="font-size:.75rem"><input type="checkbox" name="is_exclusion"> excl.</label><button type="submit" class="outline">+ range</button>
+        </form>
+        {% endif %}
+      </td>
+      <td class="row-actions">{% if editable %}<button form="season-{{ s.id }}" type="submit">Save</button>
+        <form method="post" action="/admin/rate-sheets/{{ rs.id }}/seasons/{{ s.id }}/delete"><button class="outline secondary">Delete</button></form>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if editable %}
+<form method="post" action="/admin/rate-sheets/{{ rs.id }}/seasons/new" style="display:flex;gap:.3rem;max-width:640px" class="compact">
+  <input name="name" placeholder="New season name" required>
+  <select name="meal_basis">{% for b in bases %}<option>{{ b }}</option>{% endfor %}</select>
+  <input name="priority" type="number" value="10" style="width:5rem">
+  <button type="submit" class="outline">Add season</button>
+</form>
+{% endif %}
+
+<h3 id="rates">Rates ({{ rs.currency }}, {{ rs.rate_unit }}) — single / double</h3>
+<form method="post" action="/admin/rate-sheets/{{ rs.id }}/rates">
+<div style="overflow-x:auto">
+<table class="compact">
+  <thead><tr><th>Room type</th>{% for s in rs.seasons %}<th>{{ s.name }} <small class="muted">{{ s.meal_basis }}</small></th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for rt in rooms %}
+    <tr><td>{{ rt.name }}<br><small class="muted">{{ rt.occupancy_kind }}</small></td>
+    {% for s in rs.seasons %}{% set cell = grid.get((s.id, rt.id)) %}
+      <td>{% if editable %}
+        <input name="rate__{{ s.id }}__{{ rt.id }}__single" value="{{ cell.single if cell and cell.single is not none else '' }}" style="width:6rem" placeholder="single">
+        <input name="rate__{{ s.id }}__{{ rt.id }}__double" value="{{ cell.double if cell and cell.double is not none else '' }}" style="width:6rem" placeholder="double">
+      {% else %}{{ cell.single|money if cell else '' }} / {{ cell.double|money if cell else '' }}{% endif %}</td>
+    {% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if editable %}<button type="submit">Save rates</button>{% endif %}
+</form>
+
+<h3 id="rules">Rules</h3>
+<table class="compact">
+  <thead><tr><th>Type</th><th>Params (JSON)</th><th>Source text</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rs.rules %}
+    <tr>
+      <td><small class="code">{{ r.rule_type }}</small></td>
+      {% if editable %}
+      <td><form method="post" action="/admin/rate-sheets/{{ rs.id }}/rules/{{ r.id }}" style="display:flex;gap:.3rem"><input name="params" value="{{ json.dumps(r.params) }}"><button type="submit">Save</button></form></td>
+      {% else %}<td><small class="code">{{ json.dumps(r.params) }}</small></td>{% endif %}
+      <td class="muted">{{ r.source_text }}</td>
+      <td class="row-actions">{% if editable %}<form method="post" action="/admin/rate-sheets/{{ rs.id }}/rules/{{ r.id }}/delete"><button class="outline secondary">Delete</button></form>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if editable %}
+<form method="post" action="/admin/rate-sheets/{{ rs.id }}/rules/new" style="display:flex;gap:.3rem" class="compact">
+  <select name="rule_type">{% for t in rule_types %}<option>{{ t }}</option>{% endfor %}</select>
+  <input name="params" placeholder='{"pct": 50}'><input name="source_text" placeholder="source text (optional)">
+  <button type="submit" class="outline">Add rule</button>
+</form>
+{% endif %}
+
+<h3 id="supplements">Supplements</h3>
+<table class="compact">
+  <thead><tr><th>Name</th><th>Kind</th><th>From→To</th><th>Amount</th><th>Unit</th><th>Child %</th><th>Dates</th><th></th></tr></thead>
+  <tbody>
+  {% for sp in rs.supplements %}
+    {% if editable %}
+    <tr>
+      <td><form method="post" action="/admin/rate-sheets/{{ rs.id }}/supplements/{{ sp.id }}" id="sp-{{ sp.id }}"></form><input form="sp-{{ sp.id }}" name="name" value="{{ sp.name }}"></td>
+      <td><select form="sp-{{ sp.id }}" name="kind">{% for k in ['meal_upgrade','date_based'] %}<option {% if sp.kind == k %}selected{% endif %}>{{ k }}</option>{% endfor %}</select></td>
+      <td><select form="sp-{{ sp.id }}" name="from_basis"><option value=""></option>{% for b in bases %}<option {% if sp.from_basis == b %}selected{% endif %}>{{ b }}</option>{% endfor %}</select>
+          <select form="sp-{{ sp.id }}" name="to_basis"><option value=""></option>{% for b in bases %}<option {% if sp.to_basis == b %}selected{% endif %}>{{ b }}</option>{% endfor %}</select></td>
+      <td><input form="sp-{{ sp.id }}" name="amount" value="{{ sp.amount if sp.amount is not none else '' }}" style="width:6rem"></td>
+      <td><select form="sp-{{ sp.id }}" name="unit">{% for u in ['per_person_per_night','per_room_per_night'] %}<option {% if sp.unit == u %}selected{% endif %}>{{ u }}</option>{% endfor %}</select></td>
+      <td><input form="sp-{{ sp.id }}" name="child_pct" value="{{ sp.child_pct }}" style="width:4rem"></td>
+      <td><input form="sp-{{ sp.id }}" name="date_ranges" value="{% for r in sp.date_ranges or [] %}{{ r.start }}..{{ r.end }}{{ ', ' if not loop.last }}{% endfor %}" placeholder="2026-12-24..2026-12-25"></td>
+      <td class="row-actions"><button form="sp-{{ sp.id }}" type="submit">Save</button>
+        <form method="post" action="/admin/rate-sheets/{{ rs.id }}/supplements/{{ sp.id }}/delete"><button class="outline secondary">Delete</button></form></td>
+    </tr>
+    {% else %}
+    <tr><td>{{ sp.name }}</td><td>{{ sp.kind }}</td><td>{{ sp.from_basis or '' }}→{{ sp.to_basis or '' }}</td><td>{{ sp.amount|money }}</td><td>{{ sp.unit }}</td><td>{{ sp.child_pct }}</td>
+      <td>{% for r in sp.date_ranges or [] %}{{ r.start }}..{{ r.end }} {% endfor %}</td><td></td></tr>
+    {% endif %}
+  {% else %}
+    <tr><td colspan="8" class="muted">None.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if editable %}
+<form method="post" action="/admin/rate-sheets/{{ rs.id }}/supplements/new" style="display:flex;gap:.3rem;flex-wrap:wrap" class="compact">
+  <input name="name" placeholder="e.g. BB to HB supplement" required>
+  <select name="kind"><option>meal_upgrade</option><option>date_based</option></select>
+  <select name="from_basis"><option value=""></option>{% for b in bases %}<option>{{ b }}</option>{% endfor %}</select>
+  <select name="to_basis"><option value=""></option>{% for b in bases %}<option>{{ b }}</option>{% endfor %}</select>
+  <input name="amount" placeholder="amount" style="width:7rem">
+  <select name="unit"><option>per_person_per_night</option><option>per_room_per_night</option></select>
+  <input name="child_pct" value="50" style="width:4rem">
+  <input name="date_ranges" placeholder="date_based: 2026-12-24..2026-12-25">
+  <button type="submit" class="outline">Add supplement</button>
+</form>
+{% endif %}
+</section>
+</div>
+{% endblock %}

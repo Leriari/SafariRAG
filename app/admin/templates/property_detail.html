@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ prop.name }}</h2>
+<p class="muted">{{ prop.location }} · region {{ prop.region }} · slug <small class="code">{{ prop.slug }}</small></p>
+<h3>Room types</h3>
+<table class="compact">
+  <thead><tr><th>Slug</th><th>Name</th><th>Units</th><th>Occupancy</th><th>Max adults</th><th>Max children</th><th></th></tr></thead>
+  <tbody>
+  {% for rt in prop.room_types %}
+    <tr>
+      <td><form method="post" action="/admin/properties/{{ prop.id }}/room-types/{{ rt.id }}" id="rt-{{ rt.id }}"></form><small class="code">{{ rt.slug }}</small></td>
+      <td><input form="rt-{{ rt.id }}" name="name" value="{{ rt.name }}"></td>
+      <td><input form="rt-{{ rt.id }}" name="units" type="number" value="{{ rt.units }}" style="width:5rem"></td>
+      <td><select form="rt-{{ rt.id }}" name="occupancy_kind">{% for k in ['standard','family_fixed'] %}<option {% if rt.occupancy_kind == k %}selected{% endif %}>{{ k }}</option>{% endfor %}</select></td>
+      <td><input form="rt-{{ rt.id }}" name="max_adults" type="number" value="{{ rt.max_adults }}" style="width:4rem"></td>
+      <td><input form="rt-{{ rt.id }}" name="max_children" type="number" value="{{ rt.max_children }}" style="width:4rem"></td>
+      <td class="row-actions"><button form="rt-{{ rt.id }}" type="submit">Save</button></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<h3>Rate sheets</h3>
+<table>
+  <thead><tr><th>Sheet</th><th>Status</th><th>Currency</th><th>Unit</th><th>Validity</th><th>Source</th></tr></thead>
+  <tbody>
+  {% for s in sheets %}
+    <tr><td><a href="/admin/rate-sheets/{{ s.id }}">{{ s.kind }} v{{ s.version }}</a></td>
+      <td><span class="badge b-{{ s.status }}">{{ s.status }}</span></td>
+      <td>{{ s.currency }}</td><td>{{ s.rate_unit }}</td>
+      <td>{{ s.valid_from|d }} – {{ s.valid_to|d }}</td><td class="muted">{{ s.source_filename or '' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p><a href="/admin/rate-sheets/upload" role="button" class="outline">Upload a rate sheet</a></p>
+{% endblock %}

@@ -61,3 +61,18 @@ One line per decision: **decision** — reason.
 - **Signature check uses `X-Hub-Signature-256` HMAC-SHA256 of the raw body; missing or wrong signature → 403, only when `WHATSAPP_APP_SECRET` is set** — SPEC 8.1.
 - **Graph API version is configurable (`WHATSAPP_API_VERSION`, default v21.0); documents are uploaded to `/{phone_number_id}/media` then sent by media id** — SPEC 8.1.
 - **Channel send failures are logged and the outbound message is still stored** — the agent's reply is visible in admin/dev chat even if Meta is down.
+
+## Ingestion
+- **Extraction schema follows SPEC 7.2 exactly (no season priorities), wrapped as `{is_rate_page, sheet}`** — priorities are an interpretation, so every extracted season starts at priority 10 and overlapping same-basis seasons raise SEASON_OVERLAP (error) for the admin to fix in review (set the winning season's priority) or resolve with a note.
+- **One LLM call per PDF page; pages that resolve to the same hotel name are merged into one draft** — "one rate sheet per hotel page" while tolerating continuation pages.
+- **Validation failure → one retry with the pydantic error; second failure → lenient salvage (keep every valid item) + EXTRACTION_INCOMPLETE (error, origin `extraction`)** — SPEC 7.1 step 3.
+- **FakeLLM extraction matches a page by full property name in the text, else by property slug in the filename (`prideinn-mara-2026.pdf` → Mara)** — SPEC 7.1; returns the seed sheet converted to 7.2 JSON (no priorities, no confirmation notes, like a real extraction).
+- **Re-running checks keeps the resolution state of findings whose (code, message) is unchanged and drops findings that no longer apply; `seed` and `extraction` anomalies are never auto-removed** — edits re-run checks automatically.
+- **Only `draft` sheets are editable; approved/superseded sheets are read-only, but their anomalies can still be resolved with a note** — quotes reference approved sheets, so they must not change underneath them.
+- **Approve supersedes approved sheets of the same property + kind + owner whose validity overlaps** — SPEC 7.1 step 6.
+- **Rack sheets are shared, so any agency admin can upload/approve a rack draft; contract sheets are owned by the uploader's tenant** — SPEC 4 says rack sheets are public prices; restricting rack edits to a platform role is a follow-up.
+- **MISSING_VALUE fires on supplements with no amount, and on notes/source text that mention a charge with words like "to apply"/"TBA"/"on request" and contain no digits** — catches "Easter supplement rate to apply" without flagging ordinary rule wording.
+- **EASTER_MISMATCH also flags short (2–6 day) March/April ranges that start on another year's Good Friday, even if the season isn't named Easter** — catches the Mara "18–21 Apr" copy-over from 2025.
+- **DATE_YEAR_SUSPECT also fires when a single range spans more than one calendar-year boundary (e.g. 2025→2027)** — the 378-day "20 Dec 2025 – 2 Jan 2027" typo is under the 400-day limit but is clearly wrong.
+- **CONTRACT_ABOVE_RACK compares contract double (converted with the tenant's latest FX) with the rack double of the winning season, night by night, reporting the first offending date per room** — SPEC 7.3.
+- **Uploaded PDFs are kept under `var/uploads/`; extracted page text is stored on the draft for the review screen (text, not page images)** — SPEC allows text when image rendering is hard (no system deps).
