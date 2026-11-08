@@ -1,0 +1,37 @@
+# Postgres 16 + the app.  `docker compose up --build`, then open http://localhost:8000/login
+# Copy .env.example to .env first; DATABASE_URL below overrides the SQLite default.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: safari
+      POSTGRES_PASSWORD: safari
+      POSTGRES_DB: safari
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U safari -d safari"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://safari:safari@db:5432/safari
+    ports:
+      - "8000:8000"
+    volumes:
+      - appdata:/app/var
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  appdata:
