@@ -29,3 +29,13 @@ One line per decision: **decision** — reason.
 - **Component tariff validity is checked on the trip's first date (earliest check-in; quote date when there are no stays)** — SPEC 6.5.
 - **QuoteResult has three extension fields: `margin_pct` (1 dp), `rate_sheet_labels` ("rack 2026") and per-line `meta`** — so every number a template prints exists in the stored result (number guard, SPEC 8.2).
 - **`Warning`/`Error` result types are named `QuoteWarning`/`QuoteError`** — avoids shadowing Python's built-in `Warning`.
+
+## Quotes, templates, PDFs
+- **Quote numbers start at Q-1001 per tenant; a new version keeps the number and increments `version`** — matches the "Q-1042 v1" format in SPEC 8.3.
+- **Quotes that fail pricing (status `error`) are still stored** — the `quotes.status` enum includes `error`; it keeps an audit trail of what agents asked for.
+- **PDFs are rendered on first request and cached under `var/quotes/`** — quotes are immutable, so a cached PDF can never go stale.
+- **Two PDFs: client (sell only, never cost/markup/margin/rack/contract wording) and internal (full breakdown)** — SPEC 11 asks for "links to both PDFs" on the quote page.
+- **WhatsApp breakdown prints one row per quote line (labelled "Hotel Paradise", "Hotel Azure" when there are several)** — totals per kind would print sums that are not stored in the QuoteResult and would break the number guard.
+- **Long warnings are cut at a word boundary (~170 chars) in WhatsApp text; full text is in the admin page and internal PDF** — keeps the reply near the ~1,200 char budget.
+- **Standard PDF fonts are cp1252, so characters like "↔" are replaced by ASCII equivalents in PDFs** — avoids system font dependencies (SPEC: reportlab, no system deps).
+- **Manual quote form: up to 3 stays, 4 components, 2 manual lines; "Rooms" multiplies identical rooms** — enough for testing; multi-occupancy rooms in one stay are a later improvement.

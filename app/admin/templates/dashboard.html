@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ admin.tenant.name }}</h2>
+<div class="grid">
+  {% for label, value in counts %}
+  <article><small class="muted">{{ label }}</small><h3 style="margin:0">{{ value }}</h3></article>
+  {% endfor %}
+</div>
+
+<div class="grid">
+  <section>
+    <h3>Recent quotes</h3>
+    <table>
+      <thead><tr><th>Quote</th><th>Summary</th><th>Status</th><th>Sell</th><th>Created</th></tr></thead>
+      <tbody>
+      {% for q in quotes %}
+        <tr>
+          <td><a href="/admin/quotes/{{ q.id }}">{{ q.ref }}</a></td>
+          <td>{{ q.summary }}</td>
+          <td><span class="badge b-{{ q.status }}">{{ q.status }}</span></td>
+          <td>{{ q.currency }} {{ q.total_sell|money }}</td>
+          <td class="muted">{{ q.created_at.strftime('%d %b %H:%M') if q.created_at }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="muted">No quotes yet. Try <a href="/dev/chat">Dev chat</a> or <a href="/admin/quotes/new">New quote</a>.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section>
+    <h3>Open anomalies</h3>
+    <table>
+      <thead><tr><th>Sheet</th><th>Code</th><th>Severity</th><th>Message</th></tr></thead>
+      <tbody>
+      {% for a, sheet in anomalies %}
+        <tr>
+          <td><a href="/admin/rate-sheets/{{ sheet.id }}">{{ sheet.property.name }} {{ sheet.kind }} v{{ sheet.version }}</a> <span class="badge b-{{ sheet.status }}">{{ sheet.status }}</span></td>
+          <td><small class="code">{{ a.code }}</small></td>
+          <td><span class="badge b-{{ a.severity }}">{{ a.severity }}</span></td>
+          <td>{{ a.message }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="muted">None.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

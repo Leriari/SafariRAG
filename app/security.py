@@ -74,4 +74,6 @@ def require_admin(request: Request, db: Session = Depends(get_db)) -> AdminConte
     tenant = db.get(Tenant, user.tenant_id)
     if tenant is None:
         raise HTTPException(status_code=403, detail="No tenant")
-    return AdminContext(user=user, tenant=tenant)
+    ctx = AdminContext(user=user, tenant=tenant)
+    request.state.admin = ctx
+    return ctx

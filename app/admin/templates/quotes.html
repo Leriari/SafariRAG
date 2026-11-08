@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Quotes <a href="/admin/quotes/new" role="button" class="outline" style="font-size:.8rem;padding:.2rem .6rem">New quote</a></h2>
+<table>
+  <thead><tr><th>Quote</th><th>Summary</th><th>Status</th><th>Cost</th><th>Sell</th><th>Valid until</th><th>Created</th></tr></thead>
+  <tbody>
+  {% for q in quotes %}
+    <tr>
+      <td><a href="/admin/quotes/{{ q.id }}">{{ q.ref }}</a></td>
+      <td>{{ q.summary }}</td>
+      <td><span class="badge b-{{ q.status }}">{{ q.status }}</span></td>
+      <td>{{ q.currency }} {{ q.total_cost|money }}</td>
+      <td>{{ q.currency }} {{ q.total_sell|money }}</td>
+      <td>{{ q.valid_until|d }}</td>
+      <td class="muted">{{ q.created_at.strftime('%d %b %Y %H:%M') if q.created_at }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="muted">No quotes yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

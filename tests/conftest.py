@@ -74,3 +74,29 @@ def db(session_factory):
 @pytest.fixture
 def tenant(db) -> Tenant:
     return db.scalar(select(Tenant).where(Tenant.name == "Demo Safaris Ltd"))
+
+
+@pytest.fixture
+def app(settings):
+    from app.main import create_app
+
+    application = create_app(settings)
+    yield application
+    application.state.engine.dispose()
+
+
+@pytest.fixture
+def client(app):
+    from fastapi.testclient import TestClient
+
+    with TestClient(app) as c:
+        yield c
+
+
+@pytest.fixture
+def admin_client(client):
+    r = client.post(
+        "/login", data={"email": "admin@demo.ke", "password": "changeme"}, follow_redirects=False
+    )
+    assert r.status_code == 303, r.text
+    return client

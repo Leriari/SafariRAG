@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Manual quote</h2>
+<p class="muted">Same fields as the engine's TripRequest. Leave a row's room empty to skip it.</p>
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+<form method="post" action="/admin/quotes/new" class="grid-form">
+  <h4>Hotel stays</h4>
+  <table class="compact">
+    <thead><tr><th>Property / room</th><th>Check-in</th><th>Nights</th><th>Meal</th><th>Rooms</th><th>Adults / room</th><th>Child ages / room</th><th>Early</th><th>Late</th></tr></thead>
+    <tbody>
+    {% for i in range(3) %}
+      <tr>
+        <td><select name="stay_room_{{ i }}">
+          <option value="">—</option>
+          {% for p in properties %}
+            <optgroup label="{{ p.name }}">
+            {% for rt in p.room_types %}
+              <option value="{{ p.slug }}/{{ rt.slug }}" {% if form.get('stay_room_' ~ i) == p.slug ~ '/' ~ rt.slug %}selected{% endif %}>{{ p.name }} · {{ rt.name }}</option>
+            {% endfor %}
+            </optgroup>
+          {% endfor %}
+        </select></td>
+        <td><input type="date" name="stay_checkin_{{ i }}" value="{{ form.get('stay_checkin_' ~ i, '') }}"></td>
+        <td><input type="number" min="1" name="stay_nights_{{ i }}" value="{{ form.get('stay_nights_' ~ i, '') }}" style="width:5rem"></td>
+        <td><select name="stay_basis_{{ i }}">{% for b in ['BB','HB','FB','AI'] %}<option {% if form.get('stay_basis_' ~ i) == b %}selected{% endif %}>{{ b }}</option>{% endfor %}</select></td>
+        <td><input type="number" min="1" name="stay_rooms_{{ i }}" value="{{ form.get('stay_rooms_' ~ i, '1') }}" style="width:4rem"></td>
+        <td><input type="number" min="0" name="stay_adults_{{ i }}" value="{{ form.get('stay_adults_' ~ i, '2') }}" style="width:4rem"></td>
+        <td><input type="text" name="stay_children_{{ i }}" placeholder="e.g. 8, 5" value="{{ form.get('stay_children_' ~ i, '') }}" style="width:7rem"></td>
+        <td><input type="checkbox" name="stay_early_{{ i }}" {% if form.get('stay_early_' ~ i) %}checked{% endif %}></td>
+        <td><input type="checkbox" name="stay_late_{{ i }}" {% if form.get('stay_late_' ~ i) %}checked{% endif %}></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h4>Components (transfers, vehicles, park fees, train)</h4>
+  <table class="compact">
+    <thead><tr><th>Tariff</th><th>Quantity</th><th>Days</th><th>Persons</th></tr></thead>
+    <tbody>
+    {% for j in range(4) %}
+      <tr>
+        <td><select name="comp_tariff_{{ j }}"><option value="">—</option>
+          {% for t in tariffs %}<option value="{{ t.slug }}" {% if form.get('comp_tariff_' ~ j) == t.slug %}selected{% endif %}>{{ t.name }} ({{ t.unit }}, {{ t.currency }} {{ t.price|money }})</option>{% endfor %}
+        </select></td>
+        <td><input type="number" step="any" min="0" name="comp_qty_{{ j }}" value="{{ form.get('comp_qty_' ~ j, '1') }}" style="width:5rem"></td>
+        <td><input type="number" min="1" name="comp_days_{{ j }}" value="{{ form.get('comp_days_' ~ j, '1') }}" style="width:5rem"></td>
+        <td><input type="number" min="1" name="comp_persons_{{ j }}" value="{{ form.get('comp_persons_' ~ j, '1') }}" style="width:5rem"></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h4>Manual lines (flights, other)</h4>
+  <table class="compact">
+    <thead><tr><th>Kind</th><th>Description</th><th>Unit cost</th><th>Qty</th><th>Currency</th></tr></thead>
+    <tbody>
+    {% for k in range(2) %}
+      <tr>
+        <td><select name="man_kind_{{ k }}">{% for kd in ['flight','other'] %}<option {% if form.get('man_kind_' ~ k) == kd %}selected{% endif %}>{{ kd }}</option>{% endfor %}</select></td>
+        <td><input type="text" name="man_desc_{{ k }}" value="{{ form.get('man_desc_' ~ k, '') }}"></td>
+        <td><input type="text" name="man_cost_{{ k }}" value="{{ form.get('man_cost_' ~ k, '') }}" style="width:7rem"></td>
+        <td><input type="number" min="1" name="man_qty_{{ k }}" value="{{ form.get('man_qty_' ~ k, '1') }}" style="width:4rem"></td>
+        <td><select name="man_cur_{{ k }}">{% for c in ['KES','USD'] %}<option {% if form.get('man_cur_' ~ k) == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="grid">
+    <label>Output currency
+      <select name="output_currency">{% for c in ['KES','USD'] %}<option {% if form.get('output_currency') == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+    <label>Rate preference
+      <select name="rate_preference">{% for c in ['contract_first','rack_only'] %}<option {% if form.get('rate_preference') == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+  </div>
+  <button type="submit">Price and save quote</button>
+</form>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+{% set r = view.result %}
+<h2>Quote {{ view.ref }} <span class="badge b-{{ r.status }}">{{ r.status }}</span></h2>
+<p class="muted">Created {{ view.created|d }} · valid until {{ view.valid_until|d }} · agent {{ view.agent_name or '-' }}
+  {% if parent %} · previous version <a href="/admin/quotes/{{ parent.id }}">{{ parent.ref }}</a>{% endif %}
+  {% for c in children %} · next <a href="/admin/quotes/{{ c.id }}">{{ c.ref }}</a>{% endfor %}</p>
+<p>
+  <a href="/admin/quotes/{{ view.id }}/pdf/client" role="button">Client PDF</a>
+  <a href="/admin/quotes/{{ view.id }}/pdf/internal" role="button" class="secondary">Internal PDF</a>
+</p>
+{% if r.status == 'needs_review' %}<div class="banner">Needs review — client documents say "Draft — subject to confirmation".</div>{% endif %}
+
+{% if r.errors %}
+<h3>Errors</h3>
+<ul>{% for e in r.errors %}<li><small class="code">{{ e.code }}</small> {{ e.message }}</li>{% endfor %}</ul>
+{% endif %}
+{% if r.warnings %}
+<h3>Warnings</h3>
+<ul>{% for w in r.warnings %}<li><span class="badge b-{{ 'warning' if w.severity == 'review' else 'info' }}">{{ w.severity }}</span> <small class="code">{{ w.code }}</small> {{ w.message }}</li>{% endfor %}</ul>
+{% endif %}
+
+<h3>Internal breakdown ({{ r.currency }})</h3>
+<table>
+  <thead><tr><th>Kind</th><th>Line</th><th>Source</th><th>Cost</th><th>Markup</th><th>Sell</th></tr></thead>
+  <tbody>
+  {% for ln in r.lines %}
+    <tr>
+      <td>{{ ln.kind }}</td>
+      <td>{{ ln.description }}
+        {% if ln.nights %}
+        <details><summary class="muted">nights</summary>
+          <table>
+            {% for n in ln.nights %}
+            <tr><td>{{ n.date|d }}</td><td>{{ n.season_slug }}</td><td>{{ n.meal_basis }}</td><td>{{ n.detail }}</td><td>{{ n.amount|money }}</td></tr>
+            {% endfor %}
+          </table>
+        </details>
+        {% endif %}
+      </td>
+      <td>{{ ln.source_currency }} {{ ln.source_amount|money }}</td>
+      <td>{{ ln.cost|money }}</td><td>{{ ln.markup|money }}</td><td>{{ ln.sell|money }}</td>
+    </tr>
+  {% endfor %}
+  <tr><th colspan="3">TOTAL · margin {{ r.margin_pct }}%</th><th>{{ r.total_cost|money }}</th><th>{{ r.total_markup|money }}</th><th>{{ r.total_sell|money }}</th></tr>
+  </tbody>
+</table>
+<p class="muted">Rate sheets: {% for sid, label in r.rate_sheet_labels.items() %}<a href="/admin/rate-sheets/{{ sid }}">{{ label }}</a> {% endfor %}
+ · FX: {% for k, v in r.fx_used.items() %}{{ k }} {{ v.rate }} ({{ v.effective_date }}) {% else %}n/a{% endfor %}</p>
+
+<div class="grid">
+  <section><h3>WhatsApp breakdown (agent)</h3><pre class="msg">{{ agent_text }}</pre></section>
+  <section><h3>Client message</h3><pre class="msg">{{ client_text }}</pre></section>
+</div>
+
+<details><summary class="muted">Request JSON</summary><pre class="msg">{{ request_json }}</pre></details>
+{% endblock %}
