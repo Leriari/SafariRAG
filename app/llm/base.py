@@ -24,5 +24,6 @@ class LLMClient(ABC):
         tool_description: str,
         schema: dict,
         max_tokens: int = 2048,
+        effort: str = "medium",
     ) -> dict:
         """Return a JSON object matching `schema` (forced tool call)."""

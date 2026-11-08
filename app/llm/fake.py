@@ -110,7 +110,9 @@ class FakeLLMClient(LLMClient):
     name = "fake"
     is_fake = True
 
-    def structured(self, *, system, user, tool_name, tool_description, schema, max_tokens=2048):
+    def structured(
+        self, *, system, user, tool_name, tool_description, schema, max_tokens=2048, **_kw
+    ):
         if tool_name == "extract_rate_sheet":
             first, _, rest = user.partition("\n")
             filename = first.removeprefix("Filename:").strip()

@@ -147,7 +147,7 @@ class FlakyLLM(LLMClient):
     def __init__(self):
         self.calls = []
 
-    def structured(self, *, system, user, tool_name, tool_description, schema, max_tokens=2048):
+    def structured(self, *, system, user, tool_name, tool_description, schema, **_kw):
         self.calls.append(user)
         sheet = {
             "property": {"name": "Test Lodge"},

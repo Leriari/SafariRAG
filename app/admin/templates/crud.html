@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ entity.title }}</h2>
+{% if entity.banner %}<div class="banner">{{ entity.banner }}</div>{% endif %}
+{% if entity.help %}<p class="muted">{{ entity.help }}</p>{% endif %}
+
+{% macro input(f, row, form_id) %}
+  {% set v = row[f.name] if row is not none and f.kind != 'password' else none %}
+  {% if f.kind == 'select' %}
+    <select name="{{ f.name }}" form="{{ form_id }}">
+      {% for o in f.options %}<option value="{{ o }}" {% if (v or '') == o %}selected{% endif %}>{{ o or '—' }}</option>{% endfor %}
+    </select>
+  {% elif f.kind == 'checkbox' %}
+    <input type="checkbox" name="{{ f.name }}" form="{{ form_id }}" {% if v or row is none %}checked{% endif %}>
+  {% elif f.kind == 'date' %}
+    <input type="date" name="{{ f.name }}" form="{{ form_id }}" value="{{ v or '' }}">
+  {% elif f.kind == 'password' %}
+    <input type="password" name="{{ f.name }}" form="{{ form_id }}" placeholder="{{ 'unchanged' if row is not none else '' }}" autocomplete="new-password">
+  {% else %}
+    <input type="text" name="{{ f.name }}" form="{{ form_id }}" value="{{ v if v is not none else '' }}">
+  {% endif %}
+{% endmacro %}
+
+<div style="overflow-x:auto">
+<table class="compact">
+  <thead><tr>{% for f in entity.fields %}<th>{{ f.label }}</th>{% endfor %}<th></th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    {% set fid = 'row-' ~ row.id %}
+    <tr>
+      {% for f in entity.fields %}<td>{% if loop.first %}<form method="post" action="/admin/{{ entity.path }}/{{ row.id }}" id="{{ fid }}"></form>{% endif %}{{ input(f, row, fid) }}</td>{% endfor %}
+      <td class="row-actions" style="white-space:nowrap">
+        <button type="submit" form="{{ fid }}">Save</button>
+        <form method="post" action="/admin/{{ entity.path }}/{{ row.id }}/delete" onsubmit="return confirm('Delete this row?')"><button class="outline secondary">Delete</button></form>
+      </td>
+    </tr>
+  {% endfor %}
+    <tr>
+      {% for f in entity.fields %}<td>{% if loop.first %}<form method="post" action="/admin/{{ entity.path }}/new" id="new-row"></form>{% endif %}{{ input(f, none, 'new-row') }}</td>{% endfor %}
+      <td class="row-actions"><button type="submit" form="new-row">Add</button></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+{% endblock %}

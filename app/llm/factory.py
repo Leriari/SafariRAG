@@ -14,5 +14,9 @@ def build_llm(settings: Settings) -> LLMClient:
     if settings.anthropic_api_key:
         from app.llm.anthropic_client import AnthropicLLMClient
 
-        return AnthropicLLMClient(api_key=settings.anthropic_api_key, model=settings.llm_model)
+        return AnthropicLLMClient(
+            api_key=settings.anthropic_api_key,
+            model=settings.llm_model,
+            use_fallbacks=settings.llm_fallbacks,
+        )
     return FakeLLMClient()

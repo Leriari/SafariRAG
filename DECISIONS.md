@@ -76,3 +76,17 @@ One line per decision: **decision** — reason.
 - **DATE_YEAR_SUSPECT also fires when a single range spans more than one calendar-year boundary (e.g. 2025→2027)** — the 378-day "20 Dec 2025 – 2 Jan 2027" typo is under the 400-day limit but is clearly wrong.
 - **CONTRACT_ABOVE_RACK compares contract double (converted with the tenant's latest FX) with the rack double of the winning season, night by night, reporting the first offending date per room** — SPEC 7.3.
 - **Uploaded PDFs are kept under `var/uploads/`; extracted page text is stored on the draft for the review screen (text, not page images)** — SPEC allows text when image rendering is hard (no system deps).
+
+## LLM (real client)
+- **Default model stays `claude-sonnet-5-5` (SPEC 2/14 fix it via `LLM_MODEL`)** — the spec names the model explicitly.
+- **Structured output via a tool with `tool_choice: auto` + a "call this tool exactly once" instruction, never forced tool choice** — forced `tool_choice` (`tool`/`any`) returns a 400 on Claude Sonnet 5.5; pydantic validation + one retry catches anything malformed.
+- **No `temperature`/`top_p`; `output_config.effort` = `low` for chat parsing, `medium` for extraction** — Sonnet 5.5 rejects non-default sampling values; parsing is simple and latency-sensitive.
+- **Server-side refusal fallbacks (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`) are on by default (`LLM_FALLBACKS=true`); if the API rejects them the client logs once and continues without** — a safety-classifier decline is re-run on a fallback model instead of failing the agent's request. Set `LLM_FALLBACKS=false` to turn it off.
+- **A refusal / missing tool call raises `LLMError`; the chat parser then falls back to the deterministic rule parser, and extraction records EXTRACTION_INCOMPLETE** — the bot never goes silent because of the model.
+- **LLM parser output is fully re-validated in code: unknown property/room/tariff slugs dropped, dates must parse, ages 0–17, and a typed flight cost is accepted only if those digits literally appear in the agent's message** — SPEC 0.7 "No LLM ever produces a price".
+- **The parser prompt contains names and slugs only (properties, room types, tariffs) and the draft state — never rates** — SPEC 8.2.
+
+## Admin CRUD
+- **One generic, tenant-scoped CRUD screen drives tariffs, markups, FX and users** — SPEC 11 asks for "plain and functional"; every query filters by the admin's tenant and a foreign row id returns 404.
+- **Phone numbers are normalised to E.164 on save (07xx… → +2547xx…) and are globally unique** — the WhatsApp sender number must map to exactly one agent.
+- **Deleting a user who has quotes/conversations deactivates them instead; admins can't delete themselves** — keeps the quote audit trail intact.

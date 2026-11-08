@@ -77,7 +77,8 @@ def extract_page(llm: LLMClient, filename: str, page: PageText) -> ExtractionRes
             tool_name=TOOL_NAME,
             tool_description=TOOL_DESCRIPTION,
             schema=schema,
-            max_tokens=8000,
+            max_tokens=12000,
+            effort="medium",
         )
         if not raw.get("is_rate_page", True) and not raw.get("sheet"):
             return None

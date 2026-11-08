@@ -22,6 +22,8 @@ class Settings(BaseSettings):
 
     anthropic_api_key: str = ""
     llm_model: str = "claude-sonnet-5-5"
+    # Server-side refusal fallbacks (beta); dropped automatically if the API rejects them.
+    llm_fallbacks: bool = True
 
     whatsapp_token: str = ""
     whatsapp_phone_number_id: str = ""
