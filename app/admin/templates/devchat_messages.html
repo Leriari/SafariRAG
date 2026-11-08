@@ -1,0 +1,11 @@
+{% for m in messages %}
+  <div style="display:flex; justify-content: {{ 'flex-end' if m.direction == 'in' else 'flex-start' }}; margin:.3rem 0">
+    <div style="max-width:85%; padding:.5rem .7rem; border-radius:.6rem; background: {{ '#dcf8c6' if m.direction == 'in' else '#f3f4f6' }}; color:#111">
+      <pre style="white-space:pre-wrap; margin:0; background:none; padding:0; font-size:.86rem; color:#111">{{ m.body }}</pre>
+      {% if m.media_path %}<a href="/dev/media/{{ m.id }}">📄 Download PDF</a>{% endif %}
+      <div class="muted" style="font-size:.7rem">{{ m.created_at.strftime('%H:%M:%S') if m.created_at }}</div>
+    </div>
+  </div>
+{% else %}
+  <p class="muted">No messages yet.</p>
+{% endfor %}

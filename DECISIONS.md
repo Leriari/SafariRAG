@@ -39,3 +39,17 @@ One line per decision: **decision** — reason.
 - **Long warnings are cut at a word boundary (~170 chars) in WhatsApp text; full text is in the admin page and internal PDF** — keeps the reply near the ~1,200 char budget.
 - **Standard PDF fonts are cp1252, so characters like "↔" are replaced by ASCII equivalents in PDFs** — avoids system font dependencies (SPEC: reportlab, no system deps).
 - **Manual quote form: up to 3 stays, 4 components, 2 manual lines; "Rooms" multiplies identical rooms** — enough for testing; multi-occupancy rooms in one stay are a later improvement.
+
+## Conversation
+- **After a quote the bot sends the agent breakdown text plus the *client* PDF; `PDF` re-sends the client PDF; `CLIENT` sends the client message + client PDF** — the PDF never carries cost, so it is always safe to forward; the internal PDF is on the admin quote page.
+- **Chat quotes are single-stay** (multi-stay trips via the manual quote form) — keeps the rule parser reliable; the engine supports many stays.
+- **No children mentioned ⇒ zero children; "2 kids" without ages ⇒ ask for the ages** — SPEC requires every child's age before pricing.
+- **Default room = cheapest standard room by double rate in the season that applies on check-in; default meal basis = the basis of the highest-priority season on check-in** — avoids a spurious MEAL_BASIS_CHANGED review on FB-only/AI-only properties; both defaults are stated in the reply.
+- **4+ adults without a room count are split into ceil(adults/2) rooms (adults spread evenly, children round-robin), stated in the reply** — one standard room holds at most 3 adults.
+- **Park fees: adults → adult tariff, children aged ≥ 3 → child tariff, days = nights; tariffs are matched to the property by slug/region in the tariff slug (e.g. `mara-fee-…`)** — the demo only has Mara fees; if none match, the reply says it was quoted without park fees.
+- **Vehicle/transfer/train without days/persons default to nights / all travellers** — the most common case; visible in the line description.
+- **Infant/baby without an age is counted as age 1 (free), stated as an assumption** — under every seeded sheet's free-below-3 rule.
+- **A month without a day (e.g. "February 2027") first checks whether any approved sheet covers that month; if none, the bot says no rates are loaded and offers `DRAFT` (a rate-request message for the hotel)** — SPEC 10.3 test 7.
+- **Dates without a year resolve to the next occurrence on or after today (Africa/Nairobi); numeric dates need a year (14/09/2026)** — "5/9" is too easily a list of child ages.
+- **Policy answers use the rack sheet in force today (else the latest), rendered from `rules`/`supplements` rows by code** — rack terms are the public policy; contracts are private pricing.
+- **Dev chat uses a log-only channel even when WhatsApp is configured** — the simulator must never message a real phone.

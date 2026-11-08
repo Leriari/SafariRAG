@@ -23,7 +23,7 @@ G1_FORM = {
 }
 
 
-@pytest.mark.parametrize("path", ["/admin", "/admin/quotes", "/admin/quotes/new"])
+@pytest.mark.parametrize("path", ["/admin", "/admin/quotes", "/admin/quotes/new", "/dev/chat"])
 def test_admin_pages_require_login(client, path):
     r = client.get(path, follow_redirects=False)
     assert r.status_code == 303

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Dev chat · Safari Quotes{% endblock %}
+{% block content %}
+<h2>Dev chat simulator</h2>
+<p class="muted">Same conversation logic as WhatsApp; replies are logged here and never sent to a phone.</p>
+<form method="get" action="/dev/chat" class="grid">
+  <label>Agent
+    <select name="phone" onchange="this.form.submit()">
+      {% for a in agents %}<option value="{{ a.phone_e164 }}" {% if a.phone_e164 == phone %}selected{% endif %}>{{ a.name }} ({{ a.phone_e164 }})</option>{% endfor %}
+      {% if phone and phone not in agents|map(attribute='phone_e164')|list %}<option value="{{ phone }}" selected>{{ phone }} (unregistered)</option>{% endif %}
+    </select>
+  </label>
+  <label>…or any number <input type="text" name="other_phone" placeholder="+2547…" onchange="this.form.submit()"></label>
+</form>
+
+<div id="chat" style="max-width:820px">
+  {% include "devchat_messages.html" %}
+</div>
+
+<form method="post" action="/dev/chat/send" hx-post="/dev/chat/send" hx-target="#chat" hx-swap="innerHTML"
+      hx-on::after-request="this.reset(); this.querySelector('[name=text]').focus()" style="max-width:820px">
+  <input type="hidden" name="phone" value="{{ phone or '' }}">
+  <fieldset role="group">
+    <input type="text" name="text" placeholder="Quote Mara Camp 14 Sep 2026 3 nights 2 adults child 8 savanna tent" autofocus autocomplete="off">
+    <button type="submit">Send</button>
+  </fieldset>
+</form>
+<p class="muted">Try: <code>help</code> · <code>Quote Mara Camp 2 adults</code> → <code>14 Sep 2026 for 3 nights</code> · <code>same but riverview cottage</code> · <code>add cruiser 3 days</code> · <code>CLIENT</code> · <code>What's the child policy at Flamingo?</code></p>
+{% endblock %}

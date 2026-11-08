@@ -209,6 +209,7 @@ def allowed_numbers(view: QuoteView) -> set[Decimal]:
         allowed |= _date_parts(s.check_in)
         allowed |= _date_parts(s.check_in + timedelta(days=s.nights))
         allowed.add(Decimal(s.nights))
+        allowed.add(Decimal(len(s.rooms)))
         for room in s.rooms:
             allowed.add(Decimal(room.adults))
             allowed.add(Decimal(len(room.children)))
