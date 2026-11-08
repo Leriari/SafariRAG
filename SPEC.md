@@ -157,38 +157,44 @@ Only `approved` rate sheets are visible to the engine.
 
 ```python
 @dataclass
-class Child: age: int
+class Child:
+    age: int
+
 
 @dataclass
 class RoomRequest:
     room_type_slug: str
     adults: int
-    children: list[Child]          # ages
+    children: list[Child]  # ages
+
 
 @dataclass
 class HotelStay:
     property_slug: str
     check_in: date
     nights: int
-    meal_basis: str                # BB/HB/FB/AI requested
+    meal_basis: str  # BB/HB/FB/AI requested
     rooms: list[RoomRequest]
     early_check_in: bool = False
     late_check_out: bool = False
 
-@dataclass
-class ComponentLine:               # transfers, vehicles, park fees, train
-    tariff_slug: str
-    quantity: Decimal              # vehicles, days, persons… per unit
-    days: int = 1                  # used by *_per_day units
-    persons: int = 1               # used by per_person units
 
 @dataclass
-class ManualLine:                  # flights or anything the agent types
-    kind: str                      # 'flight' | 'other'
+class ComponentLine:  # transfers, vehicles, park fees, train
+    tariff_slug: str
+    quantity: Decimal  # vehicles, days, persons… per unit
+    days: int = 1  # used by *_per_day units
+    persons: int = 1  # used by per_person units
+
+
+@dataclass
+class ManualLine:  # flights or anything the agent types
+    kind: str  # 'flight' | 'other'
     description: str
     unit_cost: Decimal
     quantity: int
     currency: str = "KES"
+
 
 @dataclass
 class TripRequest:
@@ -197,7 +203,7 @@ class TripRequest:
     components: list[ComponentLine]
     manual: list[ManualLine]
     output_currency: str = "KES"
-    rate_preference: str = "contract_first"   # or 'rack_only'
+    rate_preference: str = "contract_first"  # or 'rack_only'
 ```
 
 ### 6.2 Output types
@@ -208,14 +214,15 @@ class NightPrice:
     date: date
     season_slug: str
     meal_basis: str
-    amount: Decimal                # in sheet currency
-    detail: str                    # e.g. "double 26,000 + child(8) 50% of pp 13,000 = 6,500"
+    amount: Decimal  # in sheet currency
+    detail: str  # e.g. "double 26,000 + child(8) 50% of pp 13,000 = 6,500"
+
 
 @dataclass
 class QuoteLine:
-    kind: str                      # hotel/transfer/vehicle/park_fee/train/flight/other
+    kind: str  # hotel/transfer/vehicle/park_fee/train/flight/other
     description: str
-    cost: Decimal                  # output currency
+    cost: Decimal  # output currency
     markup: Decimal
     sell: Decimal
     source_currency: str
@@ -223,16 +230,17 @@ class QuoteLine:
     nights: list[NightPrice] | None
     rate_sheet_id: str | None
 
+
 @dataclass
 class QuoteResult:
-    status: str                    # 'ok' | 'needs_review' | 'error'
+    status: str  # 'ok' | 'needs_review' | 'error'
     lines: list[QuoteLine]
     total_cost: Decimal
     total_markup: Decimal
     total_sell: Decimal
     currency: str
-    warnings: list[Warning]        # code + message
-    errors: list[Error]            # code + message
+    warnings: list[Warning]  # code + message
+    errors: list[Error]  # code + message
     fx_used: dict
     rate_sheets_used: list[str]
 ```

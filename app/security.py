@@ -29,7 +29,12 @@ def authenticate(db: Session, email: str, password: str) -> User | None:
     user = db.scalar(select(User).where(User.email == email.strip().lower()))
     if user is None:
         user = db.scalar(select(User).where(User.email == email.strip()))
-    if user and user.active and user.role == "admin" and verify_password(password, user.password_hash):
+    if (
+        user
+        and user.active
+        and user.role == "admin"
+        and verify_password(password, user.password_hash)
+    ):
         return user
     return None
 

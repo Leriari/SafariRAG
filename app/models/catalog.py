@@ -104,9 +104,7 @@ class Season(TimestampMixin, Base):
     ranges: Mapped[list[SeasonRange]] = relationship(
         back_populates="season", cascade="all, delete-orphan", order_by="SeasonRange.start_date"
     )
-    rates: Mapped[list[Rate]] = relationship(
-        back_populates="season", cascade="all, delete-orphan"
-    )
+    rates: Mapped[list[Rate]] = relationship(back_populates="season", cascade="all, delete-orphan")
 
 
 class SeasonRange(TimestampMixin, Base):

@@ -38,7 +38,12 @@ from app.security import hash_password
 
 SEED_DIR = PROJECT_ROOT / "seed"
 ROOM_META_KEYS = {"name", "units", "kind"}
-BASIS_NAMES = {"BB": "Bed & breakfast", "HB": "Half board", "FB": "Full board", "AI": "All inclusive"}
+BASIS_NAMES = {
+    "BB": "Bed & breakfast",
+    "HB": "Half board",
+    "FB": "Full board",
+    "AI": "All inclusive",
+}
 
 
 def _dec(v) -> Decimal | None:
@@ -69,9 +74,7 @@ def upsert_property(db: Session, spec: dict) -> Property:
 
 
 def upsert_room_type(db: Session, prop: Property, slug: str, spec: dict) -> RoomType:
-    rt = db.scalar(
-        select(RoomType).where(RoomType.property_id == prop.id, RoomType.slug == slug)
-    )
+    rt = db.scalar(select(RoomType).where(RoomType.property_id == prop.id, RoomType.slug == slug))
     if rt is None:
         rt = RoomType(property_id=prop.id, slug=slug, name=spec.get("name") or _title(slug))
         db.add(rt)

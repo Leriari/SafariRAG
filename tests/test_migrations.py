@@ -2,10 +2,10 @@
 
 from pathlib import Path
 
+from alembic.config import Config
 from sqlalchemy import create_engine, inspect
 
 from alembic import command
-from alembic.config import Config
 from app.models import Base
 
 ROOT = Path(__file__).resolve().parent.parent
