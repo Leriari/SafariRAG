@@ -15,18 +15,21 @@ printed by code templates. No LLM ever produces a price.
 
 ## 1. Setup
 
-Requirements: **Python 3.12**, `make` (on Windows: Git Bash / MSYS2 `make`, or run the commands
-in the right-hand column yourself).
+Requirements: **Python 3.12**. On Linux/macOS (or Git Bash) use `make`; in Windows PowerShell
+use `.\tasks.ps1`, which runs the same targets without `make`.
 
-| Step | make | Without make (Windows PowerShell shown) |
+| Step | make | Windows PowerShell |
 |---|---|---|
-| Create venv + install | `make install` (or `make install PYTHON=/path/to/python3.12`) | `py -3.12 -m venv .venv; .venv\Scripts\python -m pip install -e ".[dev]"` |
+| Create venv + install | `make install` (or `make install PYTHON=/path/to/python3.12`) | `.\tasks.ps1 install` (or `.\tasks.ps1 install -Python C:\path\to\python.exe`) |
 | Config | `cp .env.example .env` | `copy .env.example .env` |
-| Create tables | `make migrate` | `.venv\Scripts\alembic upgrade head` |
-| Load seed data | `make seed` | `.venv\Scripts\python -m app.seed` |
-| Run the app | `make dev` | `.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000` |
-| Tests | `make test` | `.venv\Scripts\python -m pytest -q` |
-| Lint | `make lint` | `.venv\Scripts\ruff check .; .venv\Scripts\ruff format --check .` |
+| Create tables | `make migrate` | `.\tasks.ps1 migrate` |
+| Load seed data (migrates first) | `make seed` | `.\tasks.ps1 seed` |
+| Run the app | `make dev` | `.\tasks.ps1 dev` (port taken? `.\tasks.ps1 dev -Port 8001`) |
+| Tests | `make test` | `.\tasks.ps1 test` |
+| Lint | `make lint` | `.\tasks.ps1 lint` |
+
+If PowerShell refuses to run scripts, use
+`powershell -ExecutionPolicy Bypass -File .\tasks.ps1 dev`.
 
 Then open <http://127.0.0.1:8000/login> and log in with the seed admin
 (`admin@demo.ke` / `changeme`, from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`).

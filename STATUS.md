@@ -8,10 +8,10 @@ clean. No golden expected value was changed. Every judgement call is in `DECISIO
 ## How to run (5 minutes)
 
 ```bash
-make install            # Windows without make: see README §1
-cp .env.example .env
-make seed               # migrates, then loads seed data and prints counts
-make dev                # http://127.0.0.1:8000/login  — admin@demo.ke / changeme
+make install            # Windows PowerShell: .\tasks.ps1 install
+cp .env.example .env    #                     copy .env.example .env
+make seed               # .\tasks.ps1 seed  — migrates, loads seed data, prints counts
+make dev                # .\tasks.ps1 dev   — http://127.0.0.1:8000/login (admin@demo.ke / changeme)
 ```
 
 Then open **Dev chat** (`/dev/chat`) and send
